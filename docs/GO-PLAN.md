@@ -46,4 +46,19 @@ Python sources and their retired gate remain behavior reference.
 
 [Catalog contract files](catalog/CATALOG-V1-CONTRACT.txt) carry the exact
 agreed draft schema and fixture. Catalog query, staging, verified
-copy application, and release packaging follow in later review phases.
+copy application follow in later review phases.
+
+## Build a release candidate
+
+From the repository root on the admitted Darwin ARM64 ENG-UK worker,
+run as the unprivileged gate account without sudo.
+
+```sh
+make release-candidate
+```
+
+The target runs the full Go gate and packages the exact executable that
+passed. The printed candidate path is in a new directory under `TMPDIR`,
+or `/tmp` when unset. The archive contains `media-vault` and `LICENSE`.
+The adjacent `.sha256` file records the archive digest. This target stages a
+candidate for review. Release publication and deployment require approval.
