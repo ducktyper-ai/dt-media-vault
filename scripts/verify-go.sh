@@ -1,6 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
+package=false
+if [[ $# == 1 && $1 == --package ]]; then
+    package=true
+elif [[ $# != 0 ]]; then
+    printf 'Usage: %s [--package]\n' "$0" >&2
+    exit 2
+fi
 if [[ "$(uname -s):$(uname -m)" != Darwin:arm64 ]]; then
     printf 'The Go binary gate requires the admitted native Darwin ARM64 host.\n' >&2
     exit 1
@@ -23,3 +30,16 @@ awk '
 ' "$scratch/imports"
 "$scratch/media-vault" --help
 shasum -a 256 "$scratch/media-vault"
+
+if [[ "$package" == true ]]; then
+    # Copy the exact verified executable. A failed run never prints a candidate path.
+    name=media-vault-darwin-arm64.tar.gz
+    mkdir "$scratch/package"
+    cp LICENSE "$scratch/package/LICENSE"
+    cp "$scratch/media-vault" "$scratch/package/media-vault"
+    COPYFILE_DISABLE=1 tar -czf "$scratch/$name" -C "$scratch/package" LICENSE media-vault
+    (cd "$scratch" && shasum -a 256 "$name" > "$name.sha256")
+    output=$(mktemp -d "${TMPDIR:-/tmp}/media-vault-candidate.XXXXXXXX")
+    mv "$scratch/$name" "$scratch/$name.sha256" "$output/"
+    printf 'Release candidate: %s/%s\n' "$output" "$name"
+fi
