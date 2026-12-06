@@ -102,6 +102,10 @@ verify: verify-go
 verify-go:
 	bash scripts/verify-go.sh
 
+.PHONY: verify-rust-layout
+verify-rust-layout:
+	cargo test --manifest-path rust/Cargo.toml --locked --offline
+
 verify-source:
 	bash scripts/verify-source.sh
 
