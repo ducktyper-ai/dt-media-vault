@@ -1,3 +1,4 @@
+use std::ffi::OsStr;
 use std::fs::File;
 use std::io::{self, Read};
 use std::os::unix::ffi::OsStrExt;
@@ -15,7 +16,7 @@ const DIRECTORY_FLAGS: OFlags = OFlags::RDONLY
     .union(OFlags::NOFOLLOW)
     .union(OFlags::CLOEXEC);
 
-const MARKER_FLAGS: OFlags = OFlags::RDONLY
+const FILE_FLAGS: OFlags = OFlags::RDONLY
     .union(OFlags::NOFOLLOW)
     .union(OFlags::NONBLOCK)
     .union(OFlags::CLOEXEC);
@@ -28,9 +29,9 @@ pub struct RootSpec<'a> {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct FileIdentity {
-    device: u64,
-    inode: u64,
+pub(crate) struct FileIdentity {
+    pub(crate) device: u64,
+    pub(crate) inode: u64,
 }
 
 impl From<Stat> for FileIdentity {
@@ -179,19 +180,8 @@ fn valid_id(id: &str) -> bool {
 
 fn verify_marker(directory: &OwnedFd, spec: &RootSpec<'_>) -> io::Result<()> {
     let expected = fs::statat(directory, MARKER, AtFlags::SYMLINK_NOFOLLOW)?;
-    if FileType::from_raw_mode(expected.st_mode) != FileType::RegularFile {
-        return Err(io::Error::other("expected a regular file"));
-    }
-
-    let marker = fs::openat(directory, MARKER, MARKER_FLAGS, Mode::empty())?;
-    let opened = fs::fstat(&marker)?;
-    let identity = FileIdentity::from(opened);
-    if FileType::from_raw_mode(opened.st_mode) != FileType::RegularFile
-        || identity != FileIdentity::from(expected)
-    {
-        return Err(io::Error::other("file identity changed during open"));
-    }
-    if identity.device != spec.device {
+    let (marker, opened) = open_regular(directory.as_fd(), OsStr::new(MARKER), &expected)?;
+    if FileIdentity::from(opened).device != spec.device {
         return Err(io::Error::other("marker device could not be verified"));
     }
 
@@ -201,4 +191,23 @@ fn verify_marker(directory: &OwnedFd, spec: &RootSpec<'_>) -> io::Result<()> {
         return Err(io::Error::other("marker does not match"));
     }
     Ok(())
+}
+
+pub(crate) fn open_regular(
+    directory: BorrowedFd<'_>,
+    name: &OsStr,
+    expected: &Stat,
+) -> io::Result<(OwnedFd, Stat)> {
+    if FileType::from_raw_mode(expected.st_mode) != FileType::RegularFile {
+        return Err(io::Error::other("expected a regular file"));
+    }
+
+    let file = fs::openat(directory, name, FILE_FLAGS, Mode::empty())?;
+    let opened = fs::fstat(&file)?;
+    if FileType::from_raw_mode(opened.st_mode) != FileType::RegularFile
+        || FileIdentity::from(opened) != FileIdentity::from(*expected)
+    {
+        return Err(io::Error::other("file identity changed during open"));
+    }
+    Ok((file, opened))
 }

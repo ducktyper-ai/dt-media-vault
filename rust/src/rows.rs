@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use crate::{Layout, LayoutError};
 
-const MAX_SAFE_BYTES: u64 = (1 << 53) - 1;
+pub(crate) const MAX_SAFE_BYTES: u64 = (1 << 53) - 1;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SourceObservation<'a> {
