@@ -1,10 +1,13 @@
 //! Pure archive planning rules shared with the Go planner during the port.
 
 mod rows;
+mod seal;
 
 pub use rows::{
     plan_rows, DestinationMatch, PlanIssue, PlannedRow, PlannedRows, RowAction, SourceObservation,
 };
+
+pub use seal::{seal_plan, PlanMetadata, RootIdentity, SealedPlan};
 
 use std::{error::Error, fmt};
 

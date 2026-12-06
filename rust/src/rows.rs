@@ -9,6 +9,8 @@ pub struct SourceObservation<'a> {
     pub path: &'a str,
     pub asset_id: &'a str,
     pub size_bytes: u64,
+    pub inode: u64,
+    pub modified_at: &'a str,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -32,8 +34,9 @@ pub struct PlannedRow<'a> {
     pub action: RowAction<'a>,
 }
 
-#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize)]
 pub struct PlanIssue {
+    #[serde(rename = "relative_path")]
     pub path: String,
     pub reason: String,
 }
@@ -128,6 +131,16 @@ pub fn plan_rows<'a>(
 mod tests {
     use super::*;
 
+    fn observation<'a>(path: &'a str, asset_id: &'a str, size_bytes: u64) -> SourceObservation<'a> {
+        SourceObservation {
+            path,
+            asset_id,
+            size_bytes,
+            inode: 1,
+            modified_at: "2026-12-06T12:00:00Z",
+        }
+    }
+
     #[test]
     fn sorts_paths_and_inspects_only_the_first_row_for_each_asset() {
         let copy = format!("blake3:{}", "a".repeat(64));
@@ -142,11 +155,7 @@ mod tests {
             ("A.mov", copy.as_str()),
         ]
         .into_iter()
-        .map(|(path, asset_id)| SourceObservation {
-            path,
-            asset_id,
-            size_bytes: 3,
-        })
+        .map(|(path, asset_id)| observation(path, asset_id, 3))
         .collect();
         let mut inspected = Vec::new();
 
@@ -205,21 +214,9 @@ mod tests {
         let asset = format!("blake3:{}", "a".repeat(64));
         let layout = Layout::new("", "").unwrap();
         let observations = vec![
-            SourceObservation {
-                path: "z.mov",
-                asset_id: &asset,
-                size_bytes: MAX_SAFE_BYTES,
-            },
-            SourceObservation {
-                path: "a.mov",
-                asset_id: &asset,
-                size_bytes: 1,
-            },
-            SourceObservation {
-                path: "bad.mov",
-                asset_id: &asset,
-                size_bytes: MAX_SAFE_BYTES + 1,
-            },
+            observation("z.mov", &asset, MAX_SAFE_BYTES),
+            observation("a.mov", &asset, 1),
+            observation("bad.mov", &asset, MAX_SAFE_BYTES + 1),
         ];
         let issues = vec![
             PlanIssue {
@@ -281,11 +278,7 @@ mod tests {
         })
         .unwrap();
         assert!(!empty.complete);
-        let observations = vec![SourceObservation {
-            path: "a.mov",
-            asset_id: &asset,
-            size_bytes: 3,
-        }];
+        let observations = vec![observation("a.mov", &asset, 3)];
         let planned = plan_rows(&layout, observations, Vec::new(), skipped(), |_, _| {
             Ok(DestinationMatch::SameContent)
         })
