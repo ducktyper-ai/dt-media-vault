@@ -1,4 +1,8 @@
-//! Pure archive path layout shared with the Go planner during the port.
+//! Pure archive planning rules shared with the Go planner during the port.
+
+mod rows;
+
+pub use rows::{assign_targets, DestinationMatch, PlannedRow, RowAction, SourceObservation};
 
 use std::{error::Error, fmt};
 
