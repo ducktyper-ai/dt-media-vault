@@ -2,7 +2,9 @@
 
 mod rows;
 
-pub use rows::{assign_targets, DestinationMatch, PlannedRow, RowAction, SourceObservation};
+pub use rows::{
+    plan_rows, DestinationMatch, PlanIssue, PlannedRow, PlannedRows, RowAction, SourceObservation,
+};
 
 use std::{error::Error, fmt};
 
