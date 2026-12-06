@@ -1,8 +1,12 @@
 //! Pure archive planning rules shared with the Go planner during the port.
 
+#[cfg(unix)]
+mod roots;
 mod rows;
 mod seal;
 
+#[cfg(unix)]
+pub use roots::{admit_roots, AdmittedRoot, RootSpec, MARKER};
 pub use rows::{
     plan_rows, DestinationMatch, PlanIssue, PlannedRow, PlannedRows, RowAction, SourceObservation,
 };
