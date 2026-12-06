@@ -11,7 +11,7 @@ use crate::{safe_byte, RootIdentity};
 
 pub const MARKER: &str = ".media-vault-root";
 
-const DIRECTORY_FLAGS: OFlags = OFlags::RDONLY
+pub(crate) const DIRECTORY_FLAGS: OFlags = OFlags::RDONLY
     .union(OFlags::DIRECTORY)
     .union(OFlags::NOFOLLOW)
     .union(OFlags::CLOEXEC);

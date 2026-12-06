@@ -5,6 +5,8 @@ mod file_hash;
 #[cfg(unix)]
 mod roots;
 mod rows;
+#[cfg(unix)]
+mod scan;
 mod seal;
 
 #[cfg(unix)]
@@ -15,6 +17,8 @@ pub use rows::{
     plan_rows, DestinationMatch, PlanIssue, PlannedRow, PlannedRows, RowAction, SourceObservation,
 };
 
+#[cfg(unix)]
+pub use scan::{scan_ingest, ScannedFile, SourceScan};
 pub use seal::{seal_plan, PlanMetadata, RootIdentity, SealedPlan};
 
 use std::{error::Error, fmt};
