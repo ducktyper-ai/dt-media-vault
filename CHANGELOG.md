@@ -8,6 +8,9 @@
 - Added the Darwin ARM64 Go verification gate. It runs synthetic tests, checks
   the native binary and its system imports, and runs the CLI help smoke test.
 - Added the draft catalog v1 contract and synthetic fixtures.
+- Breaking for gate runners: `make verify` and `make release-candidate` now
+  require `ZEO_ROOT`. Scratch files, Go caches and release candidates are kept
+  under that directory instead of `/tmp` and the default Go caches.
 
 Legacy Python NAS workflow targets remain disabled. The Go planner reports
 proposed actions and leaves the source and archive files intact.
