@@ -106,6 +106,10 @@ verify-go:
 verify-rust-layout:
 	cargo test --manifest-path rust/Cargo.toml --locked --offline
 
+.PHONY: release-candidate
+release-candidate:
+	bash scripts/verify-go.sh --package
+
 verify-source:
 	bash scripts/verify-source.sh
 
