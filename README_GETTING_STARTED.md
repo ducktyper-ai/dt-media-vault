@@ -1,8 +1,8 @@
 # Try the Media Vault Go planner
 
 Use disposable files to run the read-only planner and inspect its JSON output.
-The source checkout is the current distribution. Darwin ARM64 release
-packaging is pending.
+The source checkout is the current distribution. `make release-candidate`
+stages a Darwin ARM64 archive for review; no release is published yet.
 
 ## Verify and build from source
 
@@ -10,23 +10,25 @@ Runtime runs this block from the repository root on the admitted Darwin ARM64
 ENG-UK worker, as its unprivileged gate account, without sudo. Use the Go
 version specified in `go.mod` and the dependencies pinned by `go.sum`.
 
+Set `ZEO_ROOT` first, to an existing writable directory given as a canonical
+absolute path. Builds, caches and the demo files stay under it. Run from a
+clean checkout.
+
 ```bash
 (
   set -eu
-  export CGO_ENABLED=0 GOTOOLCHAIN=local GOWORK=off
   make verify
+  make build
+  planner="$ZEO_ROOT/cache/media-vault/$(git rev-parse HEAD)/media-vault"
+  "$planner" --help
 
-  scratch=$(mktemp -d "${TMPDIR:-/tmp}/media-vault-demo.XXXXXXXX")
-  scratch=$(cd "$scratch" && pwd -P)
-  go build -mod=readonly -trimpath -o "$scratch/media-vault" ./cmd/media-vault
-  "$scratch/media-vault" --help
-
+  scratch=$(mktemp -d "$ZEO_ROOT/tmp/media-vault-demo.XXXXXXXX")
   mkdir "$scratch/ingest" "$scratch/archive"
   printf 'demo-ingest\n' > "$scratch/ingest/.media-vault-root"
   printf 'demo-archive\n' > "$scratch/archive/.media-vault-root"
   printf 'synthetic clip\n' > "$scratch/ingest/clip.mov"
 
-  "$scratch/media-vault" plan \
+  "$planner" plan \
     --ingest "$scratch/ingest" --ingest-id demo-ingest \
     --ingest-device "$(stat -f '%d' "$scratch/ingest")" \
     --archive "$scratch/archive" --archive-id demo-archive \
@@ -40,6 +42,7 @@ A successful result contains `plan_sha256`, sets `plan.complete` to `true`,
 and includes one entry in `plan.rows` with `"action": "copy"`. The action
 describes a proposed copy. The example stores the plan alongside the two
 demo directories and leaves the archive directory with only its root marker.
+Delete the printed `media-vault-demo.*` directory when you have finished.
 
 For root admission, conflict handling and exit behavior, see the
 [planner guide](docs/GO-PLAN.md). The demo admits only the scratch directories.

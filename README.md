@@ -120,7 +120,7 @@ The toolkit automatically detects duplicates and keeps the best copy based on pr
 
 ### Setup and analysis
 
-- `make setup` prepares the legacy Python environment.
+- `make setup` prepares the legacy Python environment. It requires `ZEO_ROOT`.
 - `make check-volumes`, `make analyze`, and `make analyze-dry` are disabled.
 - The historical `make report` and `make duplicates` commands have no targets in the current Makefile.
 
