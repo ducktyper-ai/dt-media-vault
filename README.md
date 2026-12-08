@@ -39,8 +39,10 @@ A comprehensive system for migrating, organizing, and managing 4TB+ media archiv
 git clone https://github.com/yourusername/media-archive-toolkit.git
 cd media-archive-toolkit
 
-# Create environment and install dependencies
-make setup
+# Create environment and install dependencies.
+# ZEO_ROOT: an existing writable directory for caches and temporary files
+# (a canonical absolute path, without symlinks).
+ZEO_ROOT=/path/to/zeo-root make setup
 
 # Activate environment
 source .venv/bin/activate
