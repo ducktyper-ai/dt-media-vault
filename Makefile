@@ -64,8 +64,8 @@ help:
 .PHONY: setup
 setup:
 	@echo "$(BLUE)Creating virtual environment...$(RESET)"
-	uv venv --python $(PYTHON_VERSION)
-	uv pip install -e ".[dev]" --python $(VENV_NAME)/bin/python
+	bash scripts/with-zeo-env.sh uv venv --python $(PYTHON_VERSION)
+	bash scripts/with-zeo-env.sh uv pip install -e ".[dev]" --python $(VENV_NAME)/bin/python
 	@echo "$(GREEN)Done! Run: source $(VENV_NAME)/bin/activate$(RESET)"
 
 .PHONY: check-volumes
@@ -105,6 +105,10 @@ verify-go:
 .PHONY: verify-rust-layout
 verify-rust-layout:
 	cargo test --manifest-path rust/Cargo.toml --locked --offline
+
+.PHONY: build
+build:
+	bash scripts/build-go.sh
 
 .PHONY: release-candidate
 release-candidate:
