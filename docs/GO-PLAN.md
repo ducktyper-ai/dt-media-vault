@@ -54,6 +54,18 @@ those levels.
 agreed draft schema and fixture. Catalog query, staging, verified
 copy application follow in later review phases.
 
+## Build the planner
+
+With `ZEO_ROOT` set, on a Darwin ARM64 host and from a clean checkout:
+
+```sh
+make build
+```
+
+The binary is kept in `$ZEO_ROOT/cache/media-vault/<commit>/` and reused
+while its recorded SHA-256 still matches. It is unsigned and is not a
+release.
+
 ## Build a release candidate
 
 From the repository root on the admitted Darwin ARM64 ENG-UK worker,

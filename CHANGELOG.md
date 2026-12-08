@@ -11,6 +11,8 @@
 - Breaking for gate runners: `make verify` and `make release-candidate` now
   require `ZEO_ROOT`. Scratch files, Go caches and release candidates are kept
   under that directory instead of `/tmp` and the default Go caches.
+- Added `make build`: one unsigned planner build per commit under
+  `$ZEO_ROOT/cache/media-vault`. It is not a signed release.
 - `make setup` now requires `ZEO_ROOT` and keeps the uv cache, uv-managed
   Python and temporary files under it.
 

@@ -102,6 +102,10 @@ verify: verify-go
 verify-go:
 	bash scripts/verify-go.sh
 
+.PHONY: build
+build:
+	bash scripts/build-go.sh
+
 .PHONY: release-candidate
 release-candidate:
 	bash scripts/verify-go.sh --package
