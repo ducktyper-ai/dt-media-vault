@@ -44,6 +44,39 @@ system-only imports before the help smoke check. The approved imports are
 libSystem, `/usr/lib/libresolv.9.dylib`, and public Apple system frameworks. The existing
 Python sources and their retired gate remain behavior reference.
 
+Set `ZEO_ROOT` to the host's shared root directory before running the
+gate. It must be an existing, writable, canonical absolute path. The gate
+keeps temporary files in `tmp`, Go caches in `cache`, and its job
+directories in `jobs` under that root, and refuses a symlink at any of
+those levels.
+
 [Catalog contract files](catalog/CATALOG-V1-CONTRACT.txt) carry the exact
 agreed draft schema and fixture. Catalog query, staging, verified
-copy application, and release packaging follow in later review phases.
+copy application follow in later review phases.
+
+## Build the planner
+
+With `ZEO_ROOT` set, on a Darwin ARM64 host and from a clean checkout:
+
+```sh
+make build
+```
+
+The binary is kept in `$ZEO_ROOT/cache/media-vault/<commit>/` and reused
+while its recorded SHA-256 still matches. It is unsigned and is not a
+release.
+
+## Build a release candidate
+
+From the repository root on the admitted Darwin ARM64 ENG-UK worker,
+run as the unprivileged gate account without sudo.
+
+```sh
+make release-candidate
+```
+
+The target runs the full Go gate and packages the exact executable that
+passed. The printed candidate path is in a new directory under
+`$ZEO_ROOT/jobs`. The archive contains `media-vault` and `LICENSE`.
+The adjacent `.sha256` file records the archive digest. This target stages a
+candidate for review. Release publication and deployment require approval.

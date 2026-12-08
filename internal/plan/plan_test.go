@@ -222,3 +222,25 @@ func readJSON(t *testing.T, path string, target any) {
 		t.Fatal(err)
 	}
 }
+
+func TestArchiveLayoutParity(t *testing.T) {
+	fixture, err := os.ReadFile("../../testdata/archive-layout.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	digest := strings.Repeat("a", 64)
+	for _, row := range strings.Split(strings.TrimSuffix(string(fixture), "\n"), "\n") {
+		fields := strings.Split(row, "\t")
+		if len(fields) != 4 {
+			t.Fatalf("bad layout fixture row: %q", row)
+		}
+		date, device, err := layout(Options{Date: fields[1], Device: fields[2]})
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := strings.ReplaceAll(fields[3], "{digest}", digest)
+		if got := targetPath(fields[0], "blake3:"+digest, date, device); got != want {
+			t.Errorf("targetPath(%q) = %q, want %q", fields[0], got, want)
+		}
+	}
+}
