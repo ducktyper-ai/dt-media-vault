@@ -29,5 +29,15 @@ refuses 'a symlinked subdirectory' "$base/escape"
 [[ -z $(ls -A "$base/outside") ]] || { echo 'FAIL: wrote through a symlink' >&2; exit 1; }
 [[ $(resolve "$base/root" cache/go-build) == "$base/root/cache/go-build" ]]
 [[ -d $base/root/cache/go-build ]]
+wrapper="$(dirname -- "$helper")/with-zeo-env.sh"
+for name in TMPDIR UV_CACHE_DIR UV_PYTHON_INSTALL_DIR UV_PYTHON_BIN_DIR; do
+    value=$(ZEO_ROOT="$base/root" bash "$wrapper" printenv "$name")
+    [[ $value == "$base/root/"* && -d $value ]] ||
+        { printf 'FAIL: %s is outside ZEO_ROOT\n' "$name" >&2; exit 1; }
+done
+if ZEO_ROOT= bash "$wrapper" true >/dev/null 2>&1; then
+    echo 'FAIL: wrapper ran without ZEO_ROOT' >&2
+    exit 1
+fi
 chmod 700 "$base/locked"
 echo 'ZEO_ROOT checks passed.'

@@ -11,6 +11,8 @@
 - Breaking for gate runners: `make verify` and `make release-candidate` now
   require `ZEO_ROOT`. Scratch files, Go caches and release candidates are kept
   under that directory instead of `/tmp` and the default Go caches.
+- `make setup` now requires `ZEO_ROOT` and keeps the uv cache, uv-managed
+  Python and temporary files under it.
 
 Legacy Python NAS workflow targets remain disabled. The Go planner reports
 proposed actions and leaves the source and archive files intact.
