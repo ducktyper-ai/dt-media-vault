@@ -1,4 +1,25 @@
-//! Pure archive path layout shared with the Go planner during the port.
+//! Pure archive planning rules shared with the Go planner during the port.
+
+#[cfg(unix)]
+mod file_hash;
+#[cfg(unix)]
+mod roots;
+mod rows;
+#[cfg(unix)]
+mod scan;
+mod seal;
+
+#[cfg(unix)]
+pub use file_hash::{hash_regular_file, HashedFile};
+#[cfg(unix)]
+pub use roots::{admit_roots, AdmittedRoot, RootSpec, MARKER};
+pub use rows::{
+    plan_rows, DestinationMatch, PlanIssue, PlannedRow, PlannedRows, RowAction, SourceObservation,
+};
+
+#[cfg(unix)]
+pub use scan::{scan_ingest, ScannedFile, SourceScan};
+pub use seal::{seal_plan, PlanMetadata, RootIdentity, SealedPlan};
 
 use std::{error::Error, fmt};
 
