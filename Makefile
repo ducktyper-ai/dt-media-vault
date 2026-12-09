@@ -96,7 +96,7 @@ migrate:
 
 .PHONY: verify verify-source verify-migration
 # The owning source gate is offline. Never depend on a NAS operation here.
-verify: verify-go
+verify: verify-go verify-rust-layout
 
 .PHONY: verify-go
 verify-go:
@@ -104,7 +104,7 @@ verify-go:
 
 .PHONY: verify-rust-layout
 verify-rust-layout:
-	cargo test --manifest-path rust/Cargo.toml --locked --offline
+	bash scripts/verify-rust.sh
 
 .PHONY: build
 build:

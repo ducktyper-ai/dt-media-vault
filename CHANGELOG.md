@@ -13,6 +13,9 @@
   under that directory instead of `/tmp` and the default Go caches.
 - Added `make build`: one unsigned planner build per commit under
   `$ZEO_ROOT/cache/media-vault`. It is not a signed release.
+- Breaking for gate runners: `make verify` now also runs the Rust layout
+  tests, so it needs `cargo`. Cargo state stays under `ZEO_ROOT`.
+- The Rust layout port now names an empty source as the Go planner does.
 - `make setup` now requires `ZEO_ROOT` and keeps the uv cache, uv-managed
   Python and temporary files under it.
 

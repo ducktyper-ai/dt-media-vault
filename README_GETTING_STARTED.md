@@ -9,6 +9,7 @@ stages a Darwin ARM64 archive for review; no release is published yet.
 Runtime runs this block from the repository root on the admitted Darwin ARM64
 ENG-UK worker, as its unprivileged gate account, without sudo. Use the Go
 version specified in `go.mod` and the dependencies pinned by `go.sum`.
+`make verify` also needs `cargo` for the Rust layout tests.
 
 Set `ZEO_ROOT` first, to an existing writable directory given as a canonical
 absolute path. Builds, caches and the demo files stay under it. Run from a
