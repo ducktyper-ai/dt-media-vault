@@ -64,11 +64,16 @@ impl<'a> Layout<'a> {
             })
             .ok_or(LayoutError::AssetId)?;
 
-        let name = source
-            .trim_end_matches('/')
-            .rsplit('/')
-            .next()
-            .unwrap_or_default();
+        // Go's path.Base names an empty source ".".
+        let name = if source.is_empty() {
+            "."
+        } else {
+            source
+                .trim_end_matches('/')
+                .rsplit('/')
+                .next()
+                .unwrap_or_default()
+        };
         // Go uses simple Unicode lowercase mappings before filtering to ASCII.
         let lower: String = name
             .chars()
